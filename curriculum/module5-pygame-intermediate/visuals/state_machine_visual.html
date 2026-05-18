@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>This shows: Game State Machine</title>
+<style>
+  :root {
+    --bg: #0d0d1a; --surface: #1a1a2e; --surface2: #16213e;
+    --blue: #4A9EFF; --green: #4AFF91; --orange: #FF9A4A; --red: #FF4A6E;
+    --purple: #C084FC; --text: #e8e8f0; --muted: #7070a0; --border: #2a2a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; padding: 32px; }
+  h1 { font-size: 18px; color: var(--muted); font-weight: 400; margin-bottom: 8px; }
+  h2 { font-size: 28px; font-weight: 800; margin-bottom: 12px; background: linear-gradient(135deg, var(--purple), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  .diagram { display: flex; justify-content: center; gap: 0; align-items: center; margin-bottom: 40px; flex-wrap: wrap; }
+  .state-box {
+    width: 170px; padding: 20px 16px; border-radius: 16px; text-align: center;
+    border: 2px solid; transition: all 0.3s; cursor: pointer; position: relative;
+  }
+  .state-box:hover { transform: scale(1.04); }
+  .state-box.active { transform: scale(1.1); box-shadow: 0 0 30px; }
+  .state-menu     { border-color: var(--blue); }
+  .state-playing  { border-color: var(--green); }
+  .state-gameover { border-color: var(--red); }
+  .state-menu.active    { background: rgba(74,158,255,0.15); box-shadow-color: var(--blue); }
+  .state-playing.active { background: rgba(74,255,145,0.15); box-shadow-color: var(--green); }
+  .state-gameover.active{ background: rgba(255,74,110,0.15); box-shadow-color: var(--red); }
+  .state-icon { font-size: 32px; margin-bottom: 8px; }
+  .state-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .state-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .state-menu .state-name     { color: var(--blue); }
+  .state-playing .state-name  { color: var(--green); }
+  .state-gameover .state-name { color: var(--red); }
+  .arrow-group { display: flex; flex-direction: column; align-items: center; width: 80px; }
+  .arrow-line { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; }
+  .arrow-label { font-size: 10px; color: var(--orange); font-weight: 700; text-align: center; white-space: nowrap; }
+  .arrow-icon { font-size: 20px; color: var(--muted); }
+  .code-var { font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 32px; }
+  .code { font-family: 'Courier New', monospace; background: var(--surface2); padding: 2px 8px; border-radius: 4px; }
+  .code-block { max-width: 600px; margin: 0 auto 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 2; }
+  .c-green { color: var(--green); } .c-blue { color: var(--blue); } .c-orange { color: var(--orange); }
+  .c-red { color: var(--red); } .c-muted { color: var(--muted); } .c-purple { color: var(--purple); }
+  .btn { padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600; margin: 4px; transition: all 0.2s; }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .controls { text-align: center; margin-bottom: 32px; }
+  .info { max-width: 600px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; font-size: 13px; color: var(--muted); line-height: 1.8; min-height: 80px; }
+</style>
+</head>
+<body>
+
+<h1>This shows:</h1>
+<h2>Game State Machine</h2>
+<p class="subtitle">Click a state or a trigger button to see how the game transitions between screens.</p>
+
+<div class="code-var">
+  <span class="code">state = "<span id="stateVar" style="color:var(--blue)">menu</span>"</span>
+</div>
+
+<div class="diagram">
+  <div class="state-box state-menu active" id="box-menu" onclick="setStateManual('menu')">
+    <div class="state-icon">🎮</div>
+    <div class="state-name">MENU</div>
+    <div class="state-desc">Title screen<br>Press SPACE to start</div>
+  </div>
+
+  <div class="arrow-group">
+    <div class="arrow-line">
+      <div class="arrow-label">SPACE<br>pressed</div>
+      <div class="arrow-icon">→</div>
+    </div>
+    <div class="arrow-line" style="margin-top:12px">
+      <div class="arrow-icon">←</div>
+      <div class="arrow-label">SPACE<br>pressed</div>
+    </div>
+  </div>
+
+  <div class="state-box state-playing" id="box-playing" onclick="setStateManual('playing')">
+    <div class="state-icon">🚀</div>
+    <div class="state-name">PLAYING</div>
+    <div class="state-desc">Game loop running<br>Player alive</div>
+  </div>
+
+  <div class="arrow-group">
+    <div class="arrow-line">
+      <div class="arrow-label">lives<br>reach 0</div>
+      <div class="arrow-icon">→</div>
+    </div>
+  </div>
+
+  <div class="state-box state-gameover" id="box-gameover" onclick="setStateManual('game_over')">
+    <div class="state-icon">💀</div>
+    <div class="state-name">GAME OVER</div>
+    <div class="state-desc">Show score<br>Press SPACE to retry</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" onclick="setState('playing', 'SPACE pressed on menu')">▶ SPACE (start game)</button>
+  <button class="btn" style="border-color:var(--red);color:var(--red)" onclick="setState('game_over', 'lives reached 0')">💀 Lives = 0</button>
+  <button class="btn" style="border-color:var(--green);color:var(--green)" onclick="setState('menu', 'SPACE pressed on game over')">↩ SPACE (back to menu)</button>
+</div>
+
+<div class="code-block">
+<span class="c-muted"># In your game loop:</span><br>
+if <span class="c-blue">state</span> == <span class="c-green">"menu"</span>:<br>
+&nbsp;&nbsp;<span class="c-muted"># draw menu screen, wait for SPACE</span><br>
+&nbsp;&nbsp;if space_pressed: <span class="c-blue">state</span> = <span class="c-green">"playing"</span><br><br>
+elif <span class="c-blue">state</span> == <span class="c-green">"playing"</span>:<br>
+&nbsp;&nbsp;<span class="c-muted"># run game logic, sprites, collision</span><br>
+&nbsp;&nbsp;if lives &lt;= 0: <span class="c-blue">state</span> = <span class="c-red">"game_over"</span><br><br>
+elif <span class="c-blue">state</span> == <span class="c-red">"game_over"</span>:<br>
+&nbsp;&nbsp;<span class="c-muted"># draw game over screen</span><br>
+&nbsp;&nbsp;if space_pressed: <span class="c-blue">state</span> = <span class="c-green">"menu"</span>
+</div>
+
+<div class="info" id="infoBox">
+  Click a state box or trigger button to see what happens at each transition.
+</div>
+
+<script>
+let currentState = 'menu';
+
+const descriptions = {
+  menu: { title: '🎮 MENU state', text: 'Show the title screen. Wait for the player to press SPACE. Nothing moves yet — no sprites, no physics. Just display text and listen for one key.' },
+  playing: { title: '🚀 PLAYING state', text: 'The game is running! Every frame: handle events → move sprites → check collisions → draw everything. If lives reach 0, switch state to "game_over".' },
+  game_over: { title: '💀 GAME OVER state', text: 'Game stopped. Show the final score and high score. Wait for SPACE to restart. You can reuse this screen to send them back to MENU or directly start a new game.' },
+};
+
+const transitions = {
+  'menu→playing': 'Triggered when SPACE is pressed in the MENU state. start_game() resets lives, score, and spawns the player.',
+  'playing→game_over': 'Triggered when lives reach 0 in the PLAYING state. The current score is compared to the high score and saved if it\'s a new record.',
+  'game_over→menu': 'Triggered when SPACE is pressed on the GAME OVER screen. The player can try again!',
+};
+
+function setStateManual(s) { setState(s, null); }
+
+function setState(s, trigger) {
+  const from = currentState;
+  currentState = s;
+  document.getElementById('stateVar').textContent = s;
+
+  ['menu','playing','game_over'].forEach(name => {
+    document.getElementById('box-' + name).classList.toggle('active', name === s);
+  });
+
+  const info = document.getElementById('infoBox');
+  if (trigger && from !== s) {
+    const key = from + '→' + s;
+    info.innerHTML = `<strong style="color:var(--orange)">${trigger}</strong><br>${transitions[key] || ''}`;
+  } else {
+    const d = descriptions[s];
+    info.innerHTML = `<strong style="color:var(--text)">${d.title}</strong><br>${d.text}`;
+  }
+}
+</script>
+</body>
+</html>

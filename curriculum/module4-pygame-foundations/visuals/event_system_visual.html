@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>This shows: The Pygame Event System</title>
+<style>
+  :root {
+    --bg: #0d0d1a; --surface: #1a1a2e; --surface2: #16213e;
+    --blue: #4A9EFF; --green: #4AFF91; --orange: #FF9A4A;
+    --purple: #C084FC; --red: #FF4A6E; --text: #e8e8f0; --muted: #7070a0; --border: #2a2a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; padding: 32px; min-height: 100vh; }
+  h1 { font-size: 18px; color: var(--muted); font-weight: 400; margin-bottom: 8px; }
+  h2 { font-size: 28px; font-weight: 800; margin-bottom: 32px; background: linear-gradient(135deg, var(--blue), var(--orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .layout { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 0; align-items: start; max-width: 800px; margin: 0 auto 40px; }
+  .panel-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; text-align: center; }
+  .queue-box { background: var(--surface); border: 2px solid var(--border); border-radius: 12px; padding: 16px; min-height: 300px; }
+  .arrow-col { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 40px; gap: 8px; }
+  .big-arrow { font-size: 28px; color: var(--blue); }
+  .arrow-label { font-size: 11px; color: var(--muted); text-align: center; white-space: nowrap; }
+  .event-chip {
+    padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+    animation: chipIn 0.3s ease;
+    cursor: default;
+  }
+  @keyframes chipIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+  .ev-keydown  { background: rgba(255,154,74,0.15); border: 1px solid rgba(255,154,74,0.3); }
+  .ev-keyup    { background: rgba(74,255,145,0.12); border: 1px solid rgba(74,255,145,0.25); }
+  .ev-quit     { background: rgba(255,74,110,0.15); border: 1px solid rgba(255,74,110,0.3); }
+  .ev-mouse    { background: rgba(74,158,255,0.12); border: 1px solid rgba(74,158,255,0.25); }
+  .ev-type { }
+  .ev-data { color: var(--muted); font-size: 11px; }
+  .processed-chip {
+    padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    margin-bottom: 6px; display: flex; gap: 10px; align-items: center;
+    opacity: 0.85;
+  }
+  .proc-check { color: var(--green); }
+  .proc-text { }
+  .proc-result { font-size: 11px; color: var(--muted); margin-left: auto; }
+  .controls { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap; }
+  .btn { padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn.orange { border-color: var(--orange); color: var(--orange); }
+  .btn.green { border-color: var(--green); color: var(--green); }
+  .empty-label { color: var(--muted); font-size: 13px; text-align: center; margin-top: 40px; }
+  .code { font-family: 'Courier New', monospace; background: var(--surface2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--green); }
+  .info-box { max-width: 800px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .highlight { color: var(--text); }
+</style>
+</head>
+<body>
+
+<h1>This shows:</h1>
+<h2>The Pygame Event System</h2>
+
+<div class="controls">
+  <button class="btn orange" onclick="addEvent('KEYDOWN', 'W', 'ev-keydown')">Press W</button>
+  <button class="btn orange" onclick="addEvent('KEYDOWN', 'SPACE', 'ev-keydown')">Press SPACE</button>
+  <button class="btn" onclick="addEvent('KEYUP', 'W', 'ev-keyup')">Release W</button>
+  <button class="btn" onclick="addEvent('MOUSEBUTTONDOWN', 'left click', 'ev-mouse')">Click Mouse</button>
+  <button class="btn" style="border-color:var(--red);color:var(--red)" onclick="addEvent('QUIT', 'X button', 'ev-quit')">Close Window (X)</button>
+  <button class="btn green" onclick="processFrame()">▶ Process Frame (event.get())</button>
+</div>
+
+<div class="layout">
+  <div>
+    <div class="panel-title">Event Queue (waiting)</div>
+    <div class="queue-box" id="queue">
+      <div class="empty-label" id="queueEmpty">Queue is empty — press some buttons!</div>
+    </div>
+  </div>
+  <div class="arrow-col">
+    <div class="big-arrow">→</div>
+    <div class="arrow-label">event<br>.get()</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center">each<br>frame</div>
+  </div>
+  <div>
+    <div class="panel-title">Processed (this frame)</div>
+    <div class="queue-box" id="processed">
+      <div class="empty-label" id="procEmpty">Nothing processed yet</div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box">
+  <strong class="highlight">How it works:</strong> Every time your player does something (press a key, click, close the window), Pygame adds an <strong class="highlight">event</strong> to the queue.<br>
+  Once per frame, <span class="code">pygame.event.get()</span> <strong class="highlight">empties the queue</strong> and hands you the events to check.<br>
+  If you don't call <span class="code">event.get()</span>, the queue fills up and the window freezes. That's why it's in every game loop!
+</div>
+
+<script>
+let queue = [];
+let frameNum = 0;
+
+const typeColors = {
+  KEYDOWN: 'ev-keydown',
+  KEYUP: 'ev-keyup',
+  QUIT: 'ev-quit',
+  MOUSEBUTTONDOWN: 'ev-mouse',
+};
+
+const typeLabels = {
+  KEYDOWN: '🎹 KEYDOWN',
+  KEYUP: '🔓 KEYUP',
+  QUIT: '❌ QUIT',
+  MOUSEBUTTONDOWN: '🖱️ MOUSEBUTTONDOWN',
+};
+
+function addEvent(type, data, cls) {
+  queue.push({ type, data, cls });
+  renderQueue();
+}
+
+function renderQueue() {
+  const q = document.getElementById('queue');
+  const empty = document.getElementById('queueEmpty');
+  if (queue.length === 0) {
+    empty.style.display = 'block';
+    // Remove chips
+    q.querySelectorAll('.event-chip').forEach(e => e.remove());
+    return;
+  }
+  empty.style.display = 'none';
+  q.querySelectorAll('.event-chip').forEach(e => e.remove());
+  queue.forEach(ev => {
+    const chip = document.createElement('div');
+    chip.className = 'event-chip ' + ev.cls;
+    chip.innerHTML = `<span class="ev-type">${typeLabels[ev.type] || ev.type}</span><span class="ev-data">${ev.data}</span>`;
+    q.appendChild(chip);
+  });
+}
+
+function processFrame() {
+  frameNum++;
+  const proc = document.getElementById('processed');
+  const empty = document.getElementById('procEmpty');
+
+  // Clear old processed items
+  proc.querySelectorAll('.processed-chip').forEach(e => e.remove());
+
+  if (queue.length === 0) {
+    empty.textContent = `Frame ${frameNum}: no events this frame.`;
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  const toProcess = [...queue];
+  queue = [];
+  renderQueue();
+
+  toProcess.forEach(ev => {
+    const chip = document.createElement('div');
+    chip.className = 'processed-chip';
+    let result = '(ignored)';
+    if (ev.type === 'QUIT') result = '→ running = False';
+    else if (ev.type === 'KEYDOWN' && ev.data === 'W') result = '→ move up';
+    else if (ev.type === 'KEYDOWN' && ev.data === 'SPACE') result = '→ jump!';
+    else if (ev.type === 'KEYUP') result = '→ stop moving';
+    else if (ev.type === 'MOUSEBUTTONDOWN') result = '→ shoot?';
+    chip.innerHTML = `<span class="proc-check">✓</span><span class="proc-text">${typeLabels[ev.type] || ev.type}: ${ev.data}</span><span class="proc-result">${result}</span>`;
+    proc.appendChild(chip);
+  });
+}
+</script>
+</body>
+</html>

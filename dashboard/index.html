@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arjun's Coding Adventure</title>
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #1a1a2e;
+    --surface2: #16213e;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6584;
+    --text: #e0e0f0;
+    --text-muted: #888aaa;
+    --gold: #ffd700;
+    --border: #2a2a4a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--surface2), var(--surface));
+    border-bottom: 2px solid var(--accent);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-left h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-left .subtitle {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .parent-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .parent-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+    padding: 20px;
+    flex: 1;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .card-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  /* === WHERE YOU ARE === */
+  .progress-card { grid-row: 1 / 3; }
+
+  .week-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 12px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+
+  .module-name {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .module-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .progress-bar-wrap {
+    background: var(--bg);
+    border-radius: 8px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.8s ease;
+  }
+
+  .progress-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .module-list { list-style: none; }
+  .module-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .module-list li:last-child { border: none; }
+  .module-list li.active { color: var(--text); }
+  .module-list li.done { color: var(--accent2); }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--border);
+  }
+  .dot.active { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .dot.done { background: var(--accent2); }
+  .dot.locked { background: var(--border); }
+
+  /* === CURRENT EXERCISE === */
+  .exercise-card { }
+
+  .ex-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 4px;
+  }
+
+  .ex-module {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .ex-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  .ex-status.not_started { background: rgba(108,99,255,0.15); color: var(--accent); }
+  .ex-status.in_progress { background: rgba(255,213,0,0.12); color: var(--gold); }
+  .ex-status.completed { background: rgba(0,212,170,0.12); color: var(--accent2); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: #5a52e0; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .btn-ghost:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* === SKILLS === */
+  .skills-card { }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .skill-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: default;
+  }
+
+  .skill-cmd {
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 3px;
+  }
+
+  .skill-desc {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  /* === SESSION LOG === */
+  .log-card { grid-column: 1 / -1; }
+
+  .log-list { list-style: none; }
+  .log-item {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem;
+    align-items: baseline;
+  }
+  .log-item:last-child { border: none; }
+
+  .log-date {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    min-width: 70px;
+    flex-shrink: 0;
+  }
+
+  .log-note {
+    color: var(--text);
+    flex: 1;
+  }
+
+  .log-badge {
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(108,99,255,0.15);
+    color: var(--accent);
+  }
+
+  .empty-state {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-style: italic;
+    padding: 8px 0;
+  }
+
+  /* === PARENT MODAL === */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .overlay.visible { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 480px;
+    width: 90%;
+  }
+
+  .modal h2 { font-size: 1.1rem; margin-bottom: 6px; }
+  .modal p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; }
+
+  .modal input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  .modal input:focus { border-color: var(--accent); }
+
+  .modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+
+  .parent-report { display: none; margin-top: 16px; }
+  .parent-report.visible { display: block; }
+
+  .report-section { margin-bottom: 14px; }
+  .report-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .report-value { font-size: 0.85rem; color: var(--text); }
+
+  .mastery-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .mastery-tag {
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .mastery-tag.solid { background: rgba(0,212,170,0.12); color: var(--accent2); }
+  .mastery-tag.needs_work { background: rgba(255,101,132,0.12); color: var(--accent3); }
+  .mastery-tag.not_assessed { background: rgba(108,99,255,0.1); color: var(--text-muted); }
+
+  .error-banner {
+    display: none;
+    background: rgba(255,101,132,0.12);
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    margin: 16px 20px 0;
+  }
+  .error-banner.visible { display: block; }
+
+  footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 0.7rem;
+    color: var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .progress-card { grid-row: auto; }
+    .log-card { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>⚔ Arjun's Coding Adventure</h1>
+    <div class="subtitle" id="last-updated">Loading...</div>
+  </div>
+  <button class="parent-btn" onclick="openParentModal()">🔒 Parent View</button>
+</header>
+
+<div class="error-banner" id="error-banner">
+  Could not load progress.json — make sure the dashboard server is running via <code>uv run python start.py</code>
+</div>
+
+<div class="grid">
+
+  <!-- WHERE YOU ARE -->
+  <div class="card progress-card">
+    <div class="card-title">📍 Where You Are</div>
+    <div class="week-badge" id="week-badge">Week ?</div>
+    <div class="module-name" id="current-module-name">Loading...</div>
+    <div class="module-desc" id="current-module-desc"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">0 / 16 weeks</div>
+    <ul class="module-list" id="module-list"></ul>
+  </div>
+
+  <!-- CURRENT EXERCISE -->
+  <div class="card exercise-card">
+    <div class="card-title">🎮 Current Exercise</div>
+    <div class="ex-name" id="ex-name">Loading...</div>
+    <div class="ex-module" id="ex-module"></div>
+    <div class="ex-status not_started" id="ex-status">Not started</div>
+    <div class="btn-row" style="margin-top: 14px;">
+      <button class="btn btn-primary" onclick="openExercise()" id="open-btn">▶ Open in VSCode</button>
+      <button class="btn btn-ghost" onclick="showHintTip()">💡 Get a hint</button>
+    </div>
+    <div id="hint-tip" style="display:none; margin-top:12px; font-size:0.8rem; color:var(--text-muted);">
+      Type <strong style="color:var(--accent2)">/hint</strong> in Claude Code to get a hint on your current task.
+    </div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="card skills-card">
+    <div class="card-title">⚡ Claude Commands — Type These</div>
+    <div class="skills-grid">
+      <div class="skill-chip">
+        <div class="skill-cmd">/hint</div>
+        <div class="skill-desc">One nudge when you're stuck</div>
+      </div>
+      <div class="skill-chip">
+        <div class="skill-cmd">/new-lesson</div>
+        <div class="skill-desc">Start the next exercise</div>
+      </div>
+      <div class="skill-chip">
+        <div class="skill-cmd">/review</div>
+        <div class="skill-desc">Quick quiz on what you learned</div>
+      </div>
+      <div class="skill-chip">
+        <div class="skill-cmd">/visualize</div>
+        <div class="skill-desc">See a concept as a diagram</div>
+      </div>
+      <div class="skill-chip">
+        <div class="skill-cmd">/progress</div>
+        <div class="skill-desc">See your progress summary</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESSION LOG -->
+  <div class="card log-card">
+    <div class="card-title">📅 Session History (last 5)</div>
+    <ul class="log-list" id="session-log">
+      <li class="empty-state">No sessions yet — start coding!</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>Updates every 10s · Run via <code>uv run python start.py</code></footer>
+
+<!-- PARENT MODAL -->
+<div class="overlay" id="parent-overlay" onclick="closeOnOverlay(event)">
+  <div class="modal">
+    <h2>🔒 Parent View</h2>
+    <p>Enter your PIN to see Arjun's detailed progress report.</p>
+    <input type="password" id="pin-input" placeholder="Enter PIN" maxlength="8"
+      onkeydown="if(event.key==='Enter') checkPin()">
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeParentModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="checkPin()">Unlock</button>
+    </div>
+    <div class="parent-report" id="parent-report"></div>
+  </div>
+</div>
+
+<script>
+  const PARENT_PIN = "2025";  // Parent: change this to your preferred PIN
+  const MODULE_LABELS = [
+    { key: "module1", label: "M1: Python Refresher", weeks: "1–2" },
+    { key: "module2", label: "M2: Data Structures",  weeks: "3–5" },
+    { key: "module3", label: "M3: Intermediate Python", weeks: "6–8" },
+    { key: "module4", label: "M4: Pygame Foundations", weeks: "9–11" },
+    { key: "module5", label: "M5: Pygame Intermediate", weeks: "12–14" },
+    { key: "module6", label: "M6: Final Project", weeks: "15–16" },
+  ];
+
+  let progressData = null;
+  let currentExercisePath = "";
+
+  async function loadProgress() {
+    try {
+      const res = await fetch("/api/progress");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      progressData = await res.json();
+      document.getElementById("error-banner").classList.remove("visible");
+      render(progressData);
+    } catch (e) {
+      document.getElementById("error-banner").classList.add("visible");
+    }
+  }
+
+  function render(data) {
+    const course = data.course_state || {};
+    const week = course.current_week || 1;
+    const totalWeeks = 16;
+
+    document.getElementById("week-badge").textContent = `Week ${week}`;
+    document.getElementById("progress-bar").style.width = `${Math.round((week / totalWeeks) * 100)}%`;
+    document.getElementById("progress-label").textContent = `Week ${week} of ${totalWeeks}`;
+
+    const now = new Date();
+    document.getElementById("last-updated").textContent =
+      `Last updated: ${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+
+    // Module name
+    const modKey = course.current_module || "module1";
+    const modInfo = MODULE_LABELS.find(m => m.key === modKey) || MODULE_LABELS[0];
+    document.getElementById("current-module-name").textContent = modInfo.label;
+    document.getElementById("current-module-desc").textContent = `Weeks ${modInfo.weeks}`;
+
+    // Module list
+    const modStatuses = data.modules || {};
+    const listEl = document.getElementById("module-list");
+    listEl.innerHTML = "";
+    MODULE_LABELS.forEach(m => {
+      const status = (modStatuses[m.key] || {}).status || "locked";
+      const li = document.createElement("li");
+      if (status === "completed") li.className = "done";
+      else if (status === "in_progress") li.className = "active";
+      const dot = document.createElement("span");
+      dot.className = `dot ${status === "completed" ? "done" : status === "in_progress" ? "active" : "locked"}`;
+      li.appendChild(dot);
+      li.appendChild(document.createTextNode(m.label));
+      listEl.appendChild(li);
+    });
+
+    // Current exercise
+    const exFile = course.current_exercise || "ex01_variables.py";
+    const exStatus = course.exercise_status || "not_started";
+    document.getElementById("ex-name").textContent = exFile;
+    document.getElementById("ex-module").textContent = modInfo.label;
+
+    const statusEl = document.getElementById("ex-status");
+    statusEl.className = `ex-status ${exStatus}`;
+    statusEl.textContent =
+      exStatus === "completed" ? "✓ Completed" :
+      exStatus === "in_progress" ? "⏳ In progress" :
+      "○ Not started";
+
+    // Build VSCode file path
+    const modDirMap = {
+      module1: "module1-python-refresher",
+      module2: "module2-data-structures",
+      module3: "module3-intermediate-python",
+      module4: "module4-pygame-foundations",
+      module5: "module5-pygame-intermediate",
+      module6: "module6-final-project",
+    };
+    const modDir = modDirMap[modKey] || modKey;
+    currentExercisePath = `curriculum/${modDir}/exercises/${exFile}`;
+
+    // Session log
+    const sessions = (data.session_history || []).slice(-5).reverse();
+    const logEl = document.getElementById("session-log");
+    if (sessions.length === 0) {
+      logEl.innerHTML = '<li class="empty-state">No sessions yet — start coding!</li>';
+    } else {
+      logEl.innerHTML = "";
+      sessions.forEach(s => {
+        const li = document.createElement("li");
+        li.className = "log-item";
+        const date = document.createElement("span");
+        date.className = "log-date";
+        date.textContent = (s.date || "").slice(0, 10);
+        const note = document.createElement("span");
+        note.className = "log-note";
+        note.textContent = s.note || s.exercise || "Session";
+        const badge = document.createElement("span");
+        badge.className = "log-badge";
+        badge.textContent = s.module || "";
+        li.appendChild(date);
+        li.appendChild(note);
+        if (s.module) li.appendChild(badge);
+        logEl.appendChild(li);
+      });
+    }
+  }
+
+  function openExercise() {
+    if (!currentExercisePath) return;
+    fetch(`/api/open-file?path=${encodeURIComponent(currentExercisePath)}`, { method: "POST" })
+      .catch(() => alert("Could not open file. Is the server running?"));
+  }
+
+  function showHintTip() {
+    const tip = document.getElementById("hint-tip");
+    tip.style.display = tip.style.display === "none" ? "block" : "none";
+  }
+
+  // Parent modal
+  function openParentModal() {
+    document.getElementById("parent-overlay").classList.add("visible");
+    document.getElementById("pin-input").value = "";
+    document.getElementById("parent-report").classList.remove("visible");
+    document.getElementById("parent-report").innerHTML = "";
+    setTimeout(() => document.getElementById("pin-input").focus(), 100);
+  }
+
+  function closeParentModal() {
+    document.getElementById("parent-overlay").classList.remove("visible");
+  }
+
+  function closeOnOverlay(e) {
+    if (e.target === document.getElementById("parent-overlay")) closeParentModal();
+  }
+
+  function checkPin() {
+    const entered = document.getElementById("pin-input").value;
+    if (entered !== PARENT_PIN) {
+      document.getElementById("pin-input").style.borderColor = "var(--accent3)";
+      setTimeout(() => document.getElementById("pin-input").style.borderColor = "", 1000);
+      return;
+    }
+    showParentReport();
+  }
+
+  function showParentReport() {
+    if (!progressData) return;
+    const data = progressData;
+    const mastery = data.concept_mastery || {};
+    const solid = mastery.solid || [];
+    const needs_work = mastery.needs_work || [];
+    const not_assessed = mastery.not_assessed || [];
+    const sessions = data.session_history || [];
+    const totalHints = sessions.reduce((sum, s) => sum + (s.hints_given || 0), 0);
+    const student = data.student || {};
+
+    const reportEl = document.getElementById("parent-report");
+    reportEl.innerHTML = `
+      <hr style="border-color:var(--border);margin:16px 0">
+      <div class="report-section">
+        <div class="report-label">Student</div>
+        <div class="report-value">${student.name || "Arjun"}, ${student.age || 13} — started ${student.start_date || "2026-05-17"}</div>
+      </div>
+      <div class="report-section">
+        <div class="report-label">Current Progress</div>
+        <div class="report-value">Week ${data.course_state?.current_week || 1} of 16 · ${data.course_state?.current_module || "module1"} · ${data.course_state?.current_exercise || ""}</div>
+      </div>
+      <div class="report-section">
+        <div class="report-label">Total Sessions</div>
+        <div class="report-value">${sessions.length} sessions · ${totalHints} total hints used</div>
+      </div>
+      <div class="report-section">
+        <div class="report-label">Concepts: Solid (${solid.length})</div>
+        <div class="mastery-list">${solid.map(c => `<span class="mastery-tag solid">${c}</span>`).join("") || '<span style="color:var(--text-muted);font-size:0.78rem">None yet</span>'}</div>
+      </div>
+      <div class="report-section">
+        <div class="report-label">Concepts: Needs Work (${needs_work.length})</div>
+        <div class="mastery-list">${needs_work.map(c => `<span class="mastery-tag needs_work">${c}</span>`).join("") || '<span style="color:var(--text-muted);font-size:0.78rem">None flagged</span>'}</div>
+      </div>
+      <div class="report-section">
+        <div class="report-label">Recent Sessions</div>
+        ${sessions.slice(-3).reverse().map(s => `<div class="report-value" style="margin-bottom:4px">• ${(s.date||"").slice(0,10)} — ${s.note||s.exercise||""}</div>`).join("") || '<div class="report-value">No sessions yet</div>'}
+      </div>
+    `;
+    reportEl.classList.add("visible");
+  }
+
+  // Poll every 10 seconds
+  loadProgress();
+  setInterval(loadProgress, 10000);
+</script>
+</body>
+</html>

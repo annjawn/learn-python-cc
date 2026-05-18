@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>This shows: Python Lists</title>
+<style>
+  :root {
+    --bg: #0d0d1a; --surface: #1a1a2e; --surface2: #16213e;
+    --blue: #4A9EFF; --green: #4AFF91; --orange: #FF9A4A;
+    --red: #FF4A6E; --text: #e8e8f0; --muted: #7070a0; --border: #2a2a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; padding: 32px; min-height: 100vh; }
+  h1 { font-size: 18px; color: var(--muted); font-weight: 400; margin-bottom: 8px; }
+  h2 { font-size: 28px; font-weight: 800; margin-bottom: 32px; background: linear-gradient(135deg, var(--blue), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .section { margin-bottom: 48px; }
+  .section-title { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; }
+  .list-row { display: flex; gap: 4px; align-items: flex-end; flex-wrap: wrap; }
+  .cell { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .cell-index { font-size: 11px; color: var(--blue); font-weight: 700; margin-bottom: 4px; }
+  .cell-index.neg { color: var(--orange); }
+  .cell-box {
+    width: 90px; height: 60px; background: var(--surface); border: 2px solid var(--border);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; transition: all 0.2s; text-align: center; padding: 4px;
+  }
+  .cell:hover .cell-box { border-color: var(--green); background: rgba(74,255,145,0.08); transform: translateY(-4px); }
+  .cell.active .cell-box { border-color: var(--green); background: rgba(74,255,145,0.15); transform: translateY(-4px); }
+  .info-panel { margin-top: 16px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; line-height: 1.7; display: none; }
+  .info-panel.show { display: block; }
+  .code { font-family: 'Courier New', monospace; background: var(--surface2); padding: 2px 8px; border-radius: 4px; font-size: 13px; color: var(--green); }
+  .btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 13px; margin-right: 8px; margin-bottom: 8px; transition: all 0.2s; }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn.active { border-color: var(--green); color: var(--green); background: rgba(74,255,145,0.08); }
+  .anim-row { display: flex; gap: 4px; margin-top: 16px; min-height: 80px; flex-wrap: wrap; align-items: flex-end; }
+  .anim-cell { display: flex; flex-direction: column; align-items: center; }
+  .anim-box { width: 80px; height: 50px; background: var(--surface); border: 2px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; transition: all 0.4s; }
+  .anim-box.highlight { border-color: var(--green); background: rgba(74,255,145,0.15); }
+  .anim-box.removed { opacity: 0; transform: translateY(-20px); }
+  .anim-box.added { border-color: var(--blue); background: rgba(74,158,255,0.15); animation: slideIn 0.4s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  .anim-idx { font-size: 10px; color: var(--blue); font-weight: 700; margin-bottom: 4px; }
+  .label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+</style>
+</head>
+<body>
+
+<h1>This shows:</h1>
+<h2>Python Lists</h2>
+
+<div class="section">
+  <div class="section-title">Click any box to learn about it</div>
+  <div class="list-row" id="mainList"></div>
+  <div class="info-panel" id="infoPanel"></div>
+</div>
+
+<hr>
+
+<div class="section">
+  <div class="section-title">Negative indices — counting from the end</div>
+  <div class="list-row" id="negList"></div>
+  <p style="margin-top:12px;font-size:13px;color:var(--muted)">
+    <span class="code">inventory[-1]</span> always gets the last item — even if the list grows or shrinks.
+  </p>
+</div>
+
+<hr>
+
+<div class="section">
+  <div class="section-title">Try the operations</div>
+  <div>
+    <button class="btn" onclick="doAppend()">append("Torch")</button>
+    <button class="btn" onclick="doPop()">pop()</button>
+    <button class="btn" onclick="doRemove()">remove("Map")</button>
+    <button class="btn" onclick="doReset()">reset</button>
+  </div>
+  <div class="anim-row" id="animList"></div>
+  <p style="margin-top:10px;font-size:13px;color:var(--muted)" id="animNote"></p>
+</div>
+
+<script>
+const inventory = ["Sword", "Shield", "Health Potion", "Map"];
+const colors = ["#4A9EFF","#4AFF91","#FF9A4A","#C084FC"];
+
+function renderMain() {
+  const c = document.getElementById('mainList');
+  c.innerHTML = '';
+  inventory.forEach((item, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.id = 'cell_' + i;
+    cell.innerHTML = `
+      <div class="cell-index">[${i}]</div>
+      <div class="cell-box" style="border-color:${colors[i % colors.length]}40">${item}</div>
+      <div class="label">index ${i}</div>
+    `;
+    cell.onclick = () => showInfo(i, item);
+    c.appendChild(cell);
+  });
+}
+
+function showInfo(idx, item) {
+  document.querySelectorAll('.cell').forEach(c => c.classList.remove('active'));
+  document.getElementById('cell_' + idx)?.classList.add('active');
+  const panel = document.getElementById('infoPanel');
+  panel.className = 'info-panel show';
+  panel.innerHTML = `
+    <strong style="color:var(--green)">"${item}"</strong> is at index <span class="code">${idx}</span><br>
+    Access it: <span class="code">inventory[${idx}]</span><br>
+    Negative index: <span class="code">inventory[${idx - inventory.length}]</span><br>
+    Update it: <span class="code">inventory[${idx}] = "New Item"</span>
+  `;
+}
+
+function renderNeg() {
+  const c = document.getElementById('negList');
+  c.innerHTML = '';
+  inventory.forEach((item, i) => {
+    const neg = i - inventory.length;
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.innerHTML = `
+      <div class="cell-index neg">[${neg}]</div>
+      <div class="cell-box">${item}</div>
+      <div class="label">[${i}]</div>
+    `;
+    c.appendChild(cell);
+  });
+}
+
+let animInv = [...inventory];
+
+function renderAnim() {
+  const c = document.getElementById('animList');
+  c.innerHTML = '';
+  animInv.forEach((item, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'anim-cell';
+    cell.innerHTML = `<div class="anim-idx">[${i}]</div><div class="anim-box">${item}</div>`;
+    c.appendChild(cell);
+  });
+}
+
+function doAppend() {
+  animInv.push("Torch");
+  renderAnim();
+  document.querySelectorAll('#animList .anim-box').forEach((b, i) => {
+    if (i === animInv.length - 1) b.classList.add('added');
+  });
+  document.getElementById('animNote').innerHTML = '<span class="code">.append("Torch")</span> added to the END — index ' + (animInv.length - 1);
+}
+
+function doPop() {
+  if (animInv.length === 0) return;
+  const removed = animInv[animInv.length - 1];
+  const boxes = document.querySelectorAll('#animList .anim-box');
+  boxes[boxes.length - 1].classList.add('removed');
+  setTimeout(() => {
+    animInv.pop();
+    renderAnim();
+    document.getElementById('animNote').innerHTML = '<span class="code">.pop()</span> removed <strong>"' + removed + '"</strong> from the end';
+  }, 400);
+}
+
+function doRemove() {
+  const idx = animInv.indexOf("Map");
+  if (idx === -1) { document.getElementById('animNote').textContent = '"Map" is already gone!'; return; }
+  const boxes = document.querySelectorAll('#animList .anim-box');
+  boxes[idx].classList.add('removed');
+  setTimeout(() => {
+    animInv.splice(idx, 1);
+    renderAnim();
+    document.getElementById('animNote').innerHTML = '<span class="code">.remove("Map")</span> found and removed "Map". Indices shifted!';
+  }, 400);
+}
+
+function doReset() {
+  animInv = [...inventory];
+  renderAnim();
+  document.getElementById('animNote').textContent = '';
+}
+
+renderMain();
+renderNeg();
+renderAnim();
+</script>
+</body>
+</html>

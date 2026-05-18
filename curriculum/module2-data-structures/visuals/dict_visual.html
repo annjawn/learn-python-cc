@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>This shows: Python Dictionaries</title>
+<style>
+  :root {
+    --bg: #0d0d1a; --surface: #1a1a2e; --surface2: #16213e;
+    --blue: #4A9EFF; --green: #4AFF91; --orange: #FF9A4A;
+    --red: #FF4A6E; --text: #e8e8f0; --muted: #7070a0; --border: #2a2a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; padding: 32px; min-height: 100vh; }
+  h1 { font-size: 18px; color: var(--muted); font-weight: 400; margin-bottom: 8px; }
+  h2 { font-size: 28px; font-weight: 800; margin-bottom: 32px; background: linear-gradient(135deg, var(--orange), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .section-title { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; }
+  .dict-table { display: table; border-collapse: separate; border-spacing: 0 6px; margin-bottom: 24px; }
+  .dict-row { display: table-row; cursor: pointer; }
+  .dict-key, .dict-val, .dict-arrow { display: table-cell; vertical-align: middle; padding: 10px 14px; }
+  .dict-key { background: rgba(255,154,74,0.12); border: 1.5px solid rgba(255,154,74,0.3); border-radius: 8px 0 0 8px; font-family: 'Courier New', monospace; font-size: 14px; color: var(--orange); font-weight: 700; min-width: 130px; }
+  .dict-arrow { background: var(--surface2); padding: 10px 8px; font-size: 18px; color: var(--muted); text-align: center; }
+  .dict-val { background: rgba(74,255,145,0.08); border: 1.5px solid rgba(74,255,145,0.2); border-radius: 0 8px 8px 0; font-size: 14px; color: var(--green); font-weight: 600; min-width: 140px; }
+  .dict-row:hover .dict-key { border-color: var(--orange); background: rgba(255,154,74,0.2); }
+  .dict-row:hover .dict-val { border-color: var(--green); background: rgba(74,255,145,0.15); }
+  .dict-row.active .dict-key { border-color: var(--orange); background: rgba(255,154,74,0.25); }
+  .dict-row.active .dict-val { border-color: var(--green); background: rgba(74,255,145,0.2); }
+  .info-panel { padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; line-height: 1.8; margin-bottom: 24px; min-height: 60px; }
+  .code { font-family: 'Courier New', monospace; background: var(--surface2); padding: 2px 8px; border-radius: 4px; font-size: 13px; color: var(--green); }
+  .code-orange { color: var(--orange); }
+  .btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 13px; margin-right: 8px; margin-bottom: 8px; transition: all 0.2s; font-family: 'Courier New', monospace; }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .cmp-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .cmp-box h4 { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+  .cmp-box.list h4 { color: var(--blue); }
+  .cmp-box.dict h4 { color: var(--orange); }
+  .cmp-item { font-family: 'Courier New', monospace; font-size: 12px; padding: 6px 8px; background: var(--surface2); border-radius: 6px; margin-bottom: 4px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<h1>This shows:</h1>
+<h2>Python Dictionaries</h2>
+
+<div style="margin-bottom:32px">
+  <div class="section-title">Click any row to see how to access it</div>
+  <div class="dict-table" id="dictTable"></div>
+  <div class="info-panel" id="infoPanel">← Click a row to see the access code</div>
+</div>
+
+<hr>
+
+<div style="margin-bottom:32px">
+  <div class="section-title">Try modifying the dict</div>
+  <div>
+    <button class="btn" onclick="doUpdate()">player["hp"] -= 30</button>
+    <button class="btn" onclick="doAdd()">player["level"] = 2</button>
+    <button class="btn" onclick="doDelete()">del player["defense"]</button>
+    <button class="btn" onclick="doReset()">reset</button>
+  </div>
+  <div style="margin-top:16px" id="liveDict"></div>
+  <p id="opNote" style="margin-top:10px;font-size:13px;color:var(--muted)"></p>
+</div>
+
+<hr>
+
+<div>
+  <div class="section-title">Dict vs List — when to use which?</div>
+  <div class="comparison">
+    <div class="cmp-box list">
+      <h4>List — use when ORDER matters</h4>
+      <div class="cmp-item">inventory[0] → "Sword"</div>
+      <div class="cmp-item">inventory[1] → "Shield"</div>
+      <div class="cmp-item">inventory[2] → "Potion"</div>
+      <p class="note">You access by position number. If order changes, the index changes too.</p>
+    </div>
+    <div class="cmp-box dict">
+      <h4>Dict — use when LABEL matters</h4>
+      <div class="cmp-item">player["name"] → "Arjun"</div>
+      <div class="cmp-item">player["hp"]   → 100</div>
+      <div class="cmp-item">player["gold"] → 200</div>
+      <p class="note">You access by name. Order doesn't matter — just use the key.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+let player = { name: "Arjun", hp: 100, attack: 25, defense: 10, gold: 200 };
+const keyColors = { name: "#C084FC", hp: "#FF4A6E", attack: "#FF9A4A", defense: "#4A9EFF", gold: "#FFD94A", level: "#4AFF91" };
+
+function renderTable(data, containerId) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  Object.entries(data).forEach(([key, val]) => {
+    const row = document.createElement('div');
+    row.className = 'dict-row';
+    row.id = 'row_' + key;
+    row.innerHTML = `
+      <div class="dict-key" style="border-color:${(keyColors[key]||'#7070a0')}50;color:${keyColors[key]||'var(--orange)'}">"${key}"</div>
+      <div class="dict-arrow">→</div>
+      <div class="dict-val">${JSON.stringify(val)}</div>
+    `;
+    row.onclick = () => selectRow(key, val);
+    c.appendChild(row);
+  });
+}
+
+function selectRow(key, val) {
+  document.querySelectorAll('.dict-row').forEach(r => r.classList.remove('active'));
+  document.getElementById('row_' + key)?.classList.add('active');
+  const panel = document.getElementById('infoPanel');
+  panel.innerHTML = `
+    Access: <span class="code">player["${key}"]</span> → <strong style="color:var(--green)">${JSON.stringify(val)}</strong><br>
+    Update: <span class="code">player["${key}"] = ${typeof val === 'string' ? '"new value"' : '99'}</span><br>
+    Safe access: <span class="code">player.get("${key}", default)</span>
+  `;
+}
+
+function renderLive() {
+  const c = document.getElementById('liveDict');
+  c.innerHTML = '';
+  renderTable(player, 'liveDict');
+  // Re-attach is done by renderTable, but liveDict's rows need different IDs
+  // Rebuild with live prefix
+  c.innerHTML = '';
+  const t = document.createElement('div');
+  t.className = 'dict-table';
+  Object.entries(player).forEach(([key, val]) => {
+    const row = document.createElement('div');
+    row.className = 'dict-row';
+    row.style.cursor = 'default';
+    row.innerHTML = `
+      <div class="dict-key" style="border-color:${(keyColors[key]||'#7070a0')}50;color:${keyColors[key]||'var(--orange)'}">"${key}"</div>
+      <div class="dict-arrow">→</div>
+      <div class="dict-val">${JSON.stringify(val)}</div>
+    `;
+    t.appendChild(row);
+  });
+  c.appendChild(t);
+}
+
+function doUpdate() {
+  player.hp = Math.max(0, player.hp - 30);
+  renderLive();
+  document.getElementById('opNote').innerHTML = `<span class="code">player["hp"] -= 30</span> — subtracted 30 from hp. New value: ${player.hp}`;
+}
+
+function doAdd() {
+  player.level = (player.level || 1) + 1;
+  renderLive();
+  document.getElementById('opNote').innerHTML = `<span class="code">player["level"] = ${player.level}</span> — added a new key!`;
+}
+
+function doDelete() {
+  if ('defense' in player) {
+    delete player.defense;
+    renderLive();
+    document.getElementById('opNote').innerHTML = `<span class="code">del player["defense"]</span> — key removed from dict.`;
+  } else {
+    document.getElementById('opNote').textContent = '"defense" is already gone!';
+  }
+}
+
+function doReset() {
+  player = { name: "Arjun", hp: 100, attack: 25, defense: 10, gold: 200 };
+  renderLive();
+  document.getElementById('opNote').textContent = '';
+}
+
+renderTable(player, 'dictTable');
+renderLive();
+</script>
+</body>
+</html>

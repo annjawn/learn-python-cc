@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>This shows: Rect-Based Collision Detection</title>
+<style>
+  :root {
+    --bg: #0d0d1a; --surface: #1a1a2e;
+    --blue: #4A9EFF; --green: #4AFF91; --orange: #FF9A4A; --red: #FF4A6E;
+    --text: #e8e8f0; --muted: #7070a0; --border: #2a2a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; padding: 32px; }
+  h1 { font-size: 18px; color: var(--muted); font-weight: 400; margin-bottom: 8px; }
+  h2 { font-size: 28px; font-weight: 800; margin-bottom: 12px; background: linear-gradient(135deg, var(--red), var(--orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  canvas { display: block; border: 2px solid var(--border); border-radius: 12px; margin: 0 auto 24px; cursor: crosshair; background: #111122; }
+  .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap; }
+  .btn { padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .status { text-align: center; font-size: 18px; font-weight: 700; margin-bottom: 16px; min-height: 28px; }
+  .code-box { max-width: 600px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.8; }
+  .c-green { color: var(--green); } .c-blue { color: var(--blue); } .c-orange { color: var(--orange); } .c-muted { color: var(--muted); }
+  .info { max-width: 600px; margin: 16px auto 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<h1>This shows:</h1>
+<h2>Rect-Based Collision Detection</h2>
+<p class="subtitle">Drag the blue sprite — watch what happens when it overlaps the red one.</p>
+
+<canvas id="canvas" width="600" height="360"></canvas>
+
+<div class="status" id="status">No collision</div>
+
+<div class="controls">
+  <button class="btn" onclick="toggleBoundingBoxes()">Toggle bounding boxes</button>
+  <button class="btn" onclick="autoAnimate()">Auto-animate</button>
+  <button class="btn" onclick="stopAuto()">Stop</button>
+</div>
+
+<div class="code-box">
+  <span class="c-muted"># Check if ONE sprite hits ANY sprite in a group:</span><br>
+  hits = pygame.sprite.<span class="c-green">spritecollide</span>(<span class="c-blue">player</span>, <span class="c-orange">enemies</span>, dokill=<span class="c-green">True</span>)<br>
+  <span class="c-muted"># hits is a list — empty [] means no collision</span><br><br>
+  <span class="c-muted"># Check if two rects overlap directly:</span><br>
+  if <span class="c-blue">player.rect</span>.<span class="c-green">colliderect</span>(<span class="c-orange">enemy.rect</span>):<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;print(<span class="c-green">"Hit!"</span>)
+</div>
+
+<p class="info">
+  Pygame checks collision by comparing two rectangles. If their areas overlap — even by 1 pixel — it's a hit.<br>
+  This is called "Axis-Aligned Bounding Box" (AABB) collision. It's fast and works great for most 2D games.
+</p>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let showBoxes = true;
+
+// Player (blue) - draggable
+let player = { x: 100, y: 150, w: 60, h: 60, color: '#4A9EFF', label: 'player' };
+// Enemy (red) - fixed
+let enemy  = { x: 320, y: 140, w: 50, h: 50, color: '#FF4A6E', label: 'enemy' };
+
+let dragging = false;
+let dragOffset = { x: 0, y: 0 };
+let autoTimer = null;
+let autoDir = 1;
+
+function rectsCollide(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const colliding = rectsCollide(player, enemy);
+  const overlapColor = '#FF4A6E44';
+
+  // Draw enemy
+  ctx.fillStyle = enemy.color + '33';
+  ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+  if (showBoxes) {
+    ctx.strokeStyle = enemy.color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(enemy.x + 1, enemy.y + 1, enemy.w - 2, enemy.h - 2);
+  }
+  ctx.fillStyle = enemy.color;
+  ctx.font = 'bold 13px Segoe UI';
+  ctx.textAlign = 'center';
+  ctx.fillText('enemy', enemy.x + enemy.w/2, enemy.y + enemy.h + 18);
+  ctx.fillText(`.rect = (${enemy.x},${enemy.y})`, enemy.x + enemy.w/2, enemy.y + enemy.h + 34);
+
+  // Overlap shading
+  if (colliding) {
+    const ox = Math.max(player.x, enemy.x);
+    const oy = Math.max(player.y, enemy.y);
+    const ow = Math.min(player.x + player.w, enemy.x + enemy.w) - ox;
+    const oh = Math.min(player.y + player.h, enemy.y + enemy.h) - oy;
+    ctx.fillStyle = '#FF4A6E55';
+    ctx.fillRect(ox, oy, ow, oh);
+    ctx.strokeStyle = '#FF4A6E';
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(ox, oy, ow, oh);
+    ctx.setLineDash([]);
+  }
+
+  // Draw player
+  ctx.fillStyle = player.color + '33';
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  if (showBoxes) {
+    ctx.strokeStyle = colliding ? '#FF4A6E' : player.color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(player.x + 1, player.y + 1, player.w - 2, player.h - 2);
+  }
+  ctx.fillStyle = colliding ? '#FF4A6E' : player.color;
+  ctx.textAlign = 'center';
+  ctx.fillText('player', player.x + player.w/2, player.y - 8);
+  ctx.fillText(`.rect = (${Math.round(player.x)},${Math.round(player.y)})`, player.x + player.w/2, player.y - 24);
+
+  // Status
+  const status = document.getElementById('status');
+  if (colliding) {
+    status.innerHTML = '<span style="color:#FF4A6E">⚡ COLLISION DETECTED — spritecollide() returns [enemy]</span>';
+  } else {
+    status.innerHTML = '<span style="color:#4AFF91">No collision — spritecollide() returns []</span>';
+  }
+}
+
+canvas.addEventListener('mousedown', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  if (mx >= player.x && mx <= player.x + player.w && my >= player.y && my <= player.y + player.h) {
+    dragging = true;
+    dragOffset = { x: mx - player.x, y: my - player.y };
+  }
+});
+
+canvas.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const rect = canvas.getBoundingClientRect();
+  player.x = Math.max(0, Math.min(canvas.width - player.w, e.clientX - rect.left - dragOffset.x));
+  player.y = Math.max(0, Math.min(canvas.height - player.h, e.clientY - rect.top - dragOffset.y));
+  draw();
+});
+
+canvas.addEventListener('mouseup', () => { dragging = false; });
+
+function toggleBoundingBoxes() { showBoxes = !showBoxes; draw(); }
+
+function autoAnimate() {
+  if (autoTimer) return;
+  player.x = 50; player.y = 155;
+  autoTimer = setInterval(() => {
+    player.x += 3 * autoDir;
+    if (player.x > 420 || player.x < 50) autoDir *= -1;
+    draw();
+  }, 16);
+}
+
+function stopAuto() {
+  clearInterval(autoTimer);
+  autoTimer = null;
+}
+
+draw();
+</script>
+</body>
+</html>

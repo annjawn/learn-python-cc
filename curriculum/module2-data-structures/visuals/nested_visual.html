@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>This shows: Nested Data Structures</title>
+<style>
+  :root {
+    --bg: #0d0d1a; --surface: #1a1a2e; --surface2: #16213e;
+    --blue: #4A9EFF; --green: #4AFF91; --orange: #FF9A4A;
+    --purple: #C084FC; --text: #e8e8f0; --muted: #7070a0; --border: #2a2a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; padding: 32px; min-height: 100vh; }
+  h1 { font-size: 18px; color: var(--muted); font-weight: 400; margin-bottom: 8px; }
+  h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(135deg, var(--purple), var(--orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
+  .section-title { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; }
+  /* OUTER LIST */
+  .outer-list { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .player-card {
+    background: var(--surface); border: 2px solid var(--border); border-radius: 12px;
+    width: 200px; cursor: pointer; transition: all 0.2s; overflow: hidden;
+  }
+  .player-card:hover { border-color: var(--purple); transform: translateY(-4px); }
+  .player-card.active { border-color: var(--purple); background: rgba(192,132,252,0.08); }
+  .card-index { background: var(--surface2); padding: 6px 12px; font-size: 11px; color: var(--blue); font-weight: 700; }
+  .card-body { padding: 12px; }
+  .card-name { font-size: 16px; font-weight: 700; color: var(--purple); margin-bottom: 8px; }
+  .card-stat { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+  .card-stat:last-child { border-bottom: none; }
+  .stat-key { color: var(--orange); }
+  .stat-val { color: var(--green); font-weight: 600; }
+  /* ACCESS PANEL */
+  .access-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 32px; font-size: 13px; line-height: 2; }
+  .code { font-family: 'Courier New', monospace; background: var(--surface2); padding: 2px 8px; border-radius: 4px; font-size: 13px; }
+  .c-blue { color: var(--blue); }
+  .c-orange { color: var(--orange); }
+  .c-green { color: var(--green); }
+  .c-purple { color: var(--purple); }
+  /* TREE VIEW */
+  .tree { font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.8; }
+  .tree-line { padding: 2px 0; }
+  .indent { display: inline-block; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  .note { font-size: 13px; color: var(--muted); line-height: 1.7; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<h1>This shows:</h1>
+<h2>Nested Data Structures</h2>
+<p class="subtitle">A list of dictionaries — the most common real-world data structure</p>
+
+<div style="margin-bottom:32px">
+  <div class="section-title">team — a list of player dictionaries. Click a card.</div>
+  <div class="outer-list" id="cardRow"></div>
+  <div class="access-panel" id="accessPanel">← Click a player card to see how to access their stats</div>
+</div>
+
+<hr>
+
+<div style="margin-bottom:32px">
+  <div class="section-title">How Python "sees" this data</div>
+  <div class="tree" id="treeView"></div>
+</div>
+
+<hr>
+
+<div>
+  <div class="section-title">The mental model</div>
+  <p class="note">
+    Think of <span style="color:var(--blue)">team</span> as a <strong>binder</strong> (the list).<br>
+    Each <span style="color:var(--purple)">player dict</span> inside is a <strong>player card</strong> (a dict).<br><br>
+    To get any stat: <code style="color:var(--green)">team[card_number]["stat_name"]</code><br>
+    First you open the binder to the right card, THEN you read a stat from it.
+  </p>
+</div>
+
+<script>
+const team = [
+  { name: "Arjun",  cls: "Warrior", hp: 120, attack: 30, alive: true },
+  { name: "Zara",   cls: "Mage",    hp: 70,  attack: 55, alive: true },
+  { name: "Marcus", cls: "Rogue",   hp: 90,  attack: 40, alive: true },
+  { name: "Priya",  cls: "Healer",  hp: 80,  attack: 15, alive: true },
+];
+
+const classColors = { Warrior: "#4A9EFF", Mage: "#C084FC", Rogue: "#FF9A4A", Healer: "#4AFF91" };
+
+function renderCards() {
+  const row = document.getElementById('cardRow');
+  team.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'player-card';
+    card.id = 'card_' + i;
+    const color = classColors[p.cls] || '#e8e8f0';
+    card.innerHTML = `
+      <div class="card-index">team[${i}]</div>
+      <div class="card-body">
+        <div class="card-name" style="color:${color}">${p.name}</div>
+        ${Object.entries({class: p.cls, hp: p.hp, attack: p.attack, alive: p.alive}).map(([k,v]) => `
+          <div class="card-stat"><span class="stat-key">"${k}"</span><span class="stat-val">${JSON.stringify(v)}</span></div>
+        `).join('')}
+      </div>
+    `;
+    card.onclick = () => selectCard(i, p);
+    row.appendChild(card);
+  });
+}
+
+function selectCard(i, p) {
+  document.querySelectorAll('.player-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('card_' + i).classList.add('active');
+  const panel = document.getElementById('accessPanel');
+  panel.innerHTML = `
+    <strong style="color:var(--purple)">${p.name}</strong> is at index <span class="code c-blue">${i}</span><br><br>
+    Get name: &nbsp;&nbsp;&nbsp;<span class="code"><span class="c-blue">team</span>[<span class="c-blue">${i}</span>][<span class="c-orange">"name"</span>]</span> → <span style="color:var(--green)">"${p.name}"</span><br>
+    Get hp: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code"><span class="c-blue">team</span>[<span class="c-blue">${i}</span>][<span class="c-orange">"hp"</span>]</span> → <span style="color:var(--green)">${p.hp}</span><br>
+    Get attack: &nbsp;<span class="code"><span class="c-blue">team</span>[<span class="c-blue">${i}</span>][<span class="c-orange">"attack"</span>]</span> → <span style="color:var(--green)">${p.attack}</span><br><br>
+    Update hp: &nbsp;&nbsp;<span class="code"><span class="c-blue">team</span>[<span class="c-blue">${i}</span>][<span class="c-orange">"hp"</span>] -= 20</span>
+  `;
+}
+
+function renderTree() {
+  const t = document.getElementById('treeView');
+  let html = `<div class="tree-line"><span style="color:var(--blue)">team</span> = [</div>`;
+  team.forEach((p, i) => {
+    html += `<div class="tree-line"><span class="indent" style="width:24px;display:inline-block"></span>{  <span style="color:var(--muted);font-size:11px">← team[${i}]</span></div>`;
+    Object.entries({name: p.name, class: p.cls, hp: p.hp, attack: p.attack, alive: p.alive}).forEach(([k,v]) => {
+      html += `<div class="tree-line"><span class="indent" style="width:48px;display:inline-block"></span><span style="color:var(--orange)">"${k}"</span>: <span style="color:var(--green)">${JSON.stringify(v)}</span>,</div>`;
+    });
+    html += `<div class="tree-line"><span class="indent" style="width:24px;display:inline-block"></span>}${i < team.length-1 ? ',' : ''}</div>`;
+  });
+  html += `<div class="tree-line">]</div>`;
+  t.innerHTML = html;
+}
+
+renderCards();
+renderTree();
+</script>
+</body>
+</html>

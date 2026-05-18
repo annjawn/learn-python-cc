@@ -1,0 +1,11 @@
+# GitHub CODEOWNERS — changes to these files require parent review before merging.
+# Owner: @annjawn (annjawn/learn-python-cc)
+# Setup: go to repo Settings → Branches → protect "main" → require code owner review.
+
+CLAUDE.md                          @annjawn
+.claude/                           @annjawn
+course/                            @annjawn
+protect.sh                         @annjawn
+protect-hook.sh                    @annjawn
+CODEOWNERS                         @annjawn
+curriculum/*/README.md             @annjawn

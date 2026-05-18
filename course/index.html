@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arjun's Python + Game Dev Course</title>
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #1a1a2e;
+    --surface2: #16213e;
+    --accent: #4A9EFF;
+    --accent2: #C084FC;
+    --green: #4AFF91;
+    --orange: #FF9A4A;
+    --red: #FF4A6E;
+    --yellow: #FFD94A;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --border: #2a2a4a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* STARS BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 10%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 35%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 15%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 40%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 80%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 90%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 55%, rgba(255,255,255,0.2) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 60px 0 40px;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  header h1 {
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 18px;
+    max-width: 500px;
+    margin: 0 auto 32px;
+    line-height: 1.6;
+  }
+
+  /* STATS ROW */
+  .stats {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 60px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 24px;
+    text-align: center;
+    min-width: 120px;
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* PROGRESS BAR */
+  .overall-progress {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 48px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .progress-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .progress-pct {
+    font-size: 14px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .progress-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+
+  .week-dots {
+    display: flex;
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .week-dot {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+
+  .week-dot.done { background: var(--accent); }
+  .week-dot.current { background: var(--green); animation: pulse-dot 1.5s ease-in-out infinite; }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  /* MODULE CARDS */
+  .modules {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .module-card:hover { border-color: var(--accent); }
+  .module-card.locked { opacity: 0.5; }
+  .module-card.active { border-color: var(--green); }
+  .module-card.active .module-header { background: linear-gradient(135deg, rgba(74,255,145,0.08), rgba(74,158,255,0.08)); }
+
+  .module-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .module-header:hover { background: rgba(74,158,255,0.05); }
+
+  .module-num {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .module-info { flex: 1; }
+
+  .module-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .module-meta {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .module-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .badge-active { background: rgba(74,255,145,0.15); color: var(--green); border: 1px solid rgba(74,255,145,0.3); }
+  .badge-locked { background: rgba(112,112,160,0.15); color: var(--muted); border: 1px solid var(--border); }
+  .badge-done   { background: rgba(74,158,255,0.15); color: var(--accent); border: 1px solid rgba(74,158,255,0.3); }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 18px;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .module-card.open .chevron { transform: rotate(180deg); }
+
+  /* MODULE BODY */
+  .module-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .module-card.open .module-body { display: block; }
+
+  .module-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 16px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .body-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 600px) { .body-grid { grid-template-columns: 1fr; } }
+
+  .body-section h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .exercise-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .exercise-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .ex-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .ex-icon.todo   { background: var(--border); color: var(--muted); }
+  .ex-icon.active { background: rgba(74,255,145,0.2); color: var(--green); }
+  .ex-icon.done   { background: rgba(74,158,255,0.2); color: var(--accent); }
+  .ex-icon.locked { background: var(--border); color: var(--border); }
+
+  .ex-name { flex: 1; }
+  .ex-concept { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  .mini-project {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, rgba(192,132,252,0.1), rgba(74,158,255,0.1));
+    border: 1px solid rgba(192,132,252,0.25);
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .mini-project .mp-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .concepts-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .concept-tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .concept-tag.solid   { background: rgba(74,255,145,0.1); color: var(--green);   border-color: rgba(74,255,145,0.2); }
+  .concept-tag.working { background: rgba(255,154,74,0.1); color: var(--orange);  border-color: rgba(255,154,74,0.2); }
+
+  /* COMMANDS SECTION */
+  .commands {
+    margin-top: 48px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+  }
+
+  .commands h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .commands p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .cmd-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .cmd-name {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+
+  .cmd-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 40px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  footer span { color: var(--accent); }
+
+  /* COLOR THEMES PER MODULE */
+  .m1 .module-num { background: rgba(74,158,255,0.15); color: var(--accent); }
+  .m2 .module-num { background: rgba(74,255,145,0.15); color: var(--green); }
+  .m3 .module-num { background: rgba(192,132,252,0.15); color: var(--accent2); }
+  .m4 .module-num { background: rgba(255,154,74,0.15); color: var(--orange); }
+  .m5 .module-num { background: rgba(255,74,110,0.15); color: var(--red); }
+  .m6 .module-num { background: rgba(255,217,74,0.15); color: var(--yellow); }
+
+  .m1 .module-name { color: var(--accent); }
+  .m2 .module-name { color: var(--green); }
+  .m3 .module-name { color: var(--accent2); }
+  .m4 .module-name { color: var(--orange); }
+  .m5 .module-name { color: var(--red); }
+  .m6 .module-name { color: var(--yellow); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="hero-badge">16-Week Course</div>
+    <h1>Python + Game Dev</h1>
+    <p>Hey Arjun! This is your complete roadmap from Python basics all the way to building your own game.</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-value">16</span>
+      <span class="stat-label">Weeks</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">6</span>
+      <span class="stat-label">Modules</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">25</span>
+      <span class="stat-label">Exercises</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">6</span>
+      <span class="stat-label">Projects</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="concepts-count">36</span>
+      <span class="stat-label">Concepts</span>
+    </div>
+  </div>
+
+  <div class="overall-progress">
+    <div class="progress-header">
+      <h3>Overall Progress</h3>
+      <span class="progress-pct" id="pct-label">Week 1 of 16</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-bar" style="width: 6%"></div>
+    </div>
+    <div class="week-dots" id="week-dots"></div>
+  </div>
+
+  <div class="section-title">Course Modules</div>
+
+  <div class="modules">
+
+    <!-- MODULE 1 -->
+    <div class="module-card m1 active" id="mod1">
+      <div class="module-header" onclick="toggleModule('mod1')">
+        <div class="module-num">1</div>
+        <div class="module-info">
+          <div class="module-name">Python Refresher</div>
+          <div class="module-meta">Weeks 1–2 &nbsp;·&nbsp; 5 exercises &nbsp;·&nbsp; 1 mini project</div>
+        </div>
+        <div class="module-right">
+          <span class="badge badge-active">Active</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="module-body">
+        <p class="module-desc">
+          You already know some Python — this module locks in the fundamentals so you have a rock-solid base for everything that comes next. Variables, conditionals, loops, functions. We'll use game scenarios to make it real.
+        </p>
+        <div class="body-grid">
+          <div class="body-section">
+            <h4>Exercises</h4>
+            <ul class="exercise-list">
+              <li>
+                <div class="ex-icon active">▶</div>
+                <span class="ex-name">ex01_variables.py</span>
+                <span class="ex-concept">Types &amp; values</span>
+              </li>
+              <li>
+                <div class="ex-icon todo">○</div>
+                <span class="ex-name">ex02_conditionals.py</span>
+                <span class="ex-concept">if / elif / else</span>
+              </li>
+              <li>
+                <div class="ex-icon todo">○</div>
+                <span class="ex-name">ex03_loops.py</span>
+                <span class="ex-concept">for &amp; while</span>
+              </li>
+              <li>
+                <div class="ex-icon todo">○</div>
+                <span class="ex-name">ex04_functions.py</span>
+                <span class="ex-concept">def &amp; return</span>
+              </li>
+              <li>
+                <div class="ex-icon todo">○</div>
+                <span class="ex-name">ex05_putting_together.py</span>
+                <span class="ex-concept">Everything combined</span>
+              </li>
+            </ul>
+            <div class="mini-project">
+              <div class="mp-label">Mini Project</div>
+              <strong>Number Guessing Game</strong> — secret number, lives system, win/lose screen
+            </div>
+          </div>
+          <div class="body-section">
+            <h4>Concepts You'll Master</h4>
+            <div class="concepts-list">
+              <span class="concept-tag">variables &amp; types</span>
+              <span class="concept-tag">conditionals</span>
+              <span class="concept-tag">for loops</span>
+              <span class="concept-tag">while loops</span>
+              <span class="concept-tag">functions</span>
+              <span class="concept-tag">return values</span>
+              <span class="concept-tag">scope</span>
+              <span class="concept-tag">f-strings ✨</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 2 -->
+    <div class="module-card m2 locked" id="mod2">
+      <div class="module-header" onclick="toggleModule('mod2')">
+        <div class="module-num">2</div>
+        <div class="module-info">
+          <div class="module-name">Data Structures</div>
+          <div class="module-meta">Weeks 3–5 &nbsp;·&nbsp; 5 exercises &nbsp;·&nbsp; 1 mini project</div>
+        </div>
+        <div class="module-right">
+          <span class="badge badge-locked">🔒 Locked</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="module-body">
+        <p class="module-desc">
+          Lists, dictionaries, tuples — these are the building blocks of every real program. Think of lists as your game inventory and dicts as your player stats card. This module has interactive HTML diagrams to make it click.
+        </p>
+        <div class="body-grid">
+          <div class="body-section">
+            <h4>Exercises</h4>
+            <ul class="exercise-list">
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex01_lists.py</span><span class="ex-concept">List basics</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex02_dictionaries.py</span><span class="ex-concept">Key → value</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex03_tuples.py</span><span class="ex-concept">Immutable pairs</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex04_nested_structures.py</span><span class="ex-concept">Lists of dicts</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex05_comprehensions.py</span><span class="ex-concept">List comprehension</span></li>
+            </ul>
+            <div class="mini-project">
+              <div class="mp-label">Mini Project</div>
+              <strong>RPG Inventory Manager</strong> — backpack of items, add/remove, weight limit
+            </div>
+          </div>
+          <div class="body-section">
+            <h4>Concepts You'll Master</h4>
+            <div class="concepts-list">
+              <span class="concept-tag">list indexing</span>
+              <span class="concept-tag">list methods</span>
+              <span class="concept-tag">dict access</span>
+              <span class="concept-tag">dict methods</span>
+              <span class="concept-tag">tuple unpacking</span>
+              <span class="concept-tag">nested data</span>
+              <span class="concept-tag">comprehensions</span>
+            </div>
+            <br>
+            <h4 style="margin-top:8px">Visualizations Included</h4>
+            <div class="concepts-list">
+              <span class="concept-tag" style="color:var(--accent2)">📊 list_visual.html</span>
+              <span class="concept-tag" style="color:var(--accent2)">📊 dict_visual.html</span>
+              <span class="concept-tag" style="color:var(--accent2)">📊 nested_visual.html</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 3 -->
+    <div class="module-card m3 locked" id="mod3">
+      <div class="module-header" onclick="toggleModule('mod3')">
+        <div class="module-num">3</div>
+        <div class="module-info">
+          <div class="module-name">Intermediate Python</div>
+          <div class="module-meta">Weeks 6–8 &nbsp;·&nbsp; 5 exercises &nbsp;·&nbsp; 1 mini project</div>
+        </div>
+        <div class="module-right">
+          <span class="badge badge-locked">🔒 Locked</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="module-body">
+        <p class="module-desc">
+          File I/O, classes, and error handling. OOP is the big one — you'll learn to think in blueprints and objects. This is the programming style that every game engine uses under the hood.
+        </p>
+        <div class="body-grid">
+          <div class="body-section">
+            <h4>Exercises</h4>
+            <ul class="exercise-list">
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex01_file_reading.py</span><span class="ex-concept">open() &amp; read</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex02_file_writing.py</span><span class="ex-concept">write &amp; append</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex03_oop_basics.py</span><span class="ex-concept">class &amp; self</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex04_oop_inheritance.py</span><span class="ex-concept">subclasses</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex05_error_handling.py</span><span class="ex-concept">try / except</span></li>
+            </ul>
+            <div class="mini-project">
+              <div class="mp-label">Mini Project</div>
+              <strong>Student Gradebook</strong> — Gradebook class, save/load scores from file
+            </div>
+          </div>
+          <div class="body-section">
+            <h4>Concepts You'll Master</h4>
+            <div class="concepts-list">
+              <span class="concept-tag">file read/write</span>
+              <span class="concept-tag">with statement</span>
+              <span class="concept-tag">class definition</span>
+              <span class="concept-tag">__init__ &amp; self</span>
+              <span class="concept-tag">methods</span>
+              <span class="concept-tag">inheritance</span>
+              <span class="concept-tag">try / except</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 4 -->
+    <div class="module-card m4 locked" id="mod4">
+      <div class="module-header" onclick="toggleModule('mod4')">
+        <div class="module-num">4</div>
+        <div class="module-info">
+          <div class="module-name">Pygame Foundations</div>
+          <div class="module-meta">Weeks 9–11 &nbsp;·&nbsp; 5 exercises &nbsp;·&nbsp; 1 mini project</div>
+        </div>
+        <div class="module-right">
+          <span class="badge badge-locked">🔒 Locked</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="module-body">
+        <p class="module-desc">
+          Time to open a real game window! You'll learn the game loop — the heartbeat of every game ever made — then draw shapes, handle keyboard input, and move objects around the screen.
+        </p>
+        <div class="body-grid">
+          <div class="body-section">
+            <h4>Exercises</h4>
+            <ul class="exercise-list">
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex01_window_setup.py</span><span class="ex-concept">First window</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex02_drawing_shapes.py</span><span class="ex-concept">draw.rect/circle</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex03_game_loop.py</span><span class="ex-concept">The game loop</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex04_keyboard_events.py</span><span class="ex-concept">KEYDOWN events</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex05_moving_object.py</span><span class="ex-concept">Velocity + WASD</span></li>
+            </ul>
+            <div class="mini-project">
+              <div class="mp-label">Mini Project</div>
+              <strong>Bouncing Ball</strong> — ball bounces off walls, changes color, tracks bounces
+            </div>
+          </div>
+          <div class="body-section">
+            <h4>Concepts You'll Master</h4>
+            <div class="concepts-list">
+              <span class="concept-tag">pygame.init()</span>
+              <span class="concept-tag">display surface</span>
+              <span class="concept-tag">game loop</span>
+              <span class="concept-tag">event polling</span>
+              <span class="concept-tag">keyboard input</span>
+              <span class="concept-tag">draw primitives</span>
+              <span class="concept-tag">clock.tick(60)</span>
+            </div>
+            <br>
+            <h4 style="margin-top:8px">Visualizations Included</h4>
+            <div class="concepts-list">
+              <span class="concept-tag" style="color:var(--orange)">📊 game_loop_visual.html</span>
+              <span class="concept-tag" style="color:var(--orange)">📊 event_system_visual.html</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 5 -->
+    <div class="module-card m5 locked" id="mod5">
+      <div class="module-header" onclick="toggleModule('mod5')">
+        <div class="module-num">5</div>
+        <div class="module-info">
+          <div class="module-name">Pygame Intermediate</div>
+          <div class="module-meta">Weeks 12–14 &nbsp;·&nbsp; 5 exercises &nbsp;·&nbsp; 1 mini project</div>
+        </div>
+        <div class="module-right">
+          <span class="badge badge-locked">🔒 Locked</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="module-body">
+        <p class="module-desc">
+          Level up to professional game structure. Sprites, groups, collision detection, sound effects, and a proper game state machine. By the end you'll have a real dodge game with lives, a score, and a game-over screen.
+        </p>
+        <div class="body-grid">
+          <div class="body-section">
+            <h4>Exercises</h4>
+            <ul class="exercise-list">
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex01_sprite_class.py</span><span class="ex-concept">Sprite subclass</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex02_sprite_groups.py</span><span class="ex-concept">Group.draw/update</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex03_collision_detection.py</span><span class="ex-concept">spritecollide</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex04_sound_effects.py</span><span class="ex-concept">mixer.Sound</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">ex05_multiple_levels.py</span><span class="ex-concept">State machine</span></li>
+            </ul>
+            <div class="mini-project">
+              <div class="mp-label">Mini Project</div>
+              <strong>Space Dodge Game</strong> — rocket dodges asteroids, 3 lives, sound, game-over
+            </div>
+          </div>
+          <div class="body-section">
+            <h4>Concepts You'll Master</h4>
+            <div class="concepts-list">
+              <span class="concept-tag">Sprite class</span>
+              <span class="concept-tag">sprite groups</span>
+              <span class="concept-tag">rect collision</span>
+              <span class="concept-tag">sound loading</span>
+              <span class="concept-tag">state machine</span>
+              <span class="concept-tag">MENU → GAME → OVER</span>
+            </div>
+            <br>
+            <h4 style="margin-top:8px">Visualizations Included</h4>
+            <div class="concepts-list">
+              <span class="concept-tag" style="color:var(--red)">📊 collision_visual.html</span>
+              <span class="concept-tag" style="color:var(--red)">📊 state_machine_visual.html</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 6 -->
+    <div class="module-card m6 locked" id="mod6">
+      <div class="module-header" onclick="toggleModule('mod6')">
+        <div class="module-num">6</div>
+        <div class="module-info">
+          <div class="module-name">Final Game Project</div>
+          <div class="module-meta">Weeks 15–16 &nbsp;·&nbsp; Design + Build your own game</div>
+        </div>
+        <div class="module-right">
+          <span class="badge badge-locked">🔒 Locked</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="module-body">
+        <p class="module-desc">
+          This is it — design and build your own original game from scratch using everything you've learned. You'll write a game design doc first (no code until that's done!), then build it step by step. Claude gives hints only.
+        </p>
+        <div class="body-grid">
+          <div class="body-section">
+            <h4>Milestones</h4>
+            <ul class="exercise-list">
+              <li><div class="ex-icon locked">·</div><span class="ex-name">Game Design Doc</span><span class="ex-concept">Week 15, Day 1</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">Pseudocode Plan</span><span class="ex-concept">Week 15, Day 2–3</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">Core Loop Running</span><span class="ex-concept">Week 15, Day 4–5</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">Features + Polish</span><span class="ex-concept">Week 16</span></li>
+              <li><div class="ex-icon locked">·</div><span class="ex-name">Final Playable Build</span><span class="ex-concept">End of Week 16</span></li>
+            </ul>
+          </div>
+          <div class="body-section">
+            <h4>Requirements to Pass</h4>
+            <div class="concepts-list">
+              <span class="concept-tag">game runs without crashing</span>
+              <span class="concept-tag">at least one class</span>
+              <span class="concept-tag">FPS-capped game loop</span>
+              <span class="concept-tag">at least one sprite</span>
+              <span class="concept-tag">win or lose condition</span>
+              <span class="concept-tag" style="color:var(--yellow)">sound (bonus)</span>
+              <span class="concept-tag" style="color:var(--yellow)">multiple levels (bonus)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /modules -->
+
+  <!-- COMMANDS -->
+  <div class="commands">
+    <h3>Your Commands</h3>
+    <p>Type these in Claude Code anytime:</p>
+    <div class="cmd-grid">
+      <div class="cmd-card">
+        <div class="cmd-name">/hint</div>
+        <div class="cmd-desc">Get one nudge on whatever you're stuck on — without spoiling the answer.</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-name">/visualize [concept]</div>
+        <div class="cmd-desc">Generate an interactive HTML diagram. Try: /visualize list, /visualize dict, /visualize game loop.</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-name">/new-lesson</div>
+        <div class="cmd-desc">Start the next exercise in your course sequence.</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-name">/review</div>
+        <div class="cmd-desc">Quick quiz on what you've learned. Updates your mastery status.</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-name">/progress</div>
+        <div class="cmd-desc">See your stats and log today's session. Can also generate a parent report.</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-name">/progress parent</div>
+        <div class="cmd-desc">Generate a progress report for your parent — saves as a markdown file.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Built for <span>Arjun Biswas</span> · Python + Pygame · 16 weeks · Let's build something awesome.</p>
+  </footer>
+
+</div><!-- /container -->
+
+<script>
+  // Render week dots
+  const dots = document.getElementById('week-dots');
+  for (let i = 1; i <= 16; i++) {
+    const d = document.createElement('div');
+    d.className = 'week-dot' + (i === 1 ? ' current' : '');
+    dots.appendChild(d);
+  }
+
+  // Toggle module expand/collapse
+  function toggleModule(id) {
+    const card = document.getElementById(id);
+    card.classList.toggle('open');
+  }
+
+  // Auto-open the active module on load
+  document.getElementById('mod1').classList.add('open');
+</script>
+
+</body>
+</html>

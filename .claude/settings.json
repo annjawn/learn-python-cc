@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run python *)",
+      "Bash(uv run python -m py_compile *)",
+      "Bash(ls *)",
+      "Bash(find . *)",
+      "Read(curriculum/**)",
+      "Read(progress.json)",
+      "Read(course/**)",
+      "Read(sandbox/**)",
+      "Read(assets/**)",
+      "Read(CLAUDE.md)",
+      "Read(.claude/**)",
+      "Write(curriculum/**/exercises/*.py)",
+      "Write(curriculum/**/projects/*.py)",
+      "Write(curriculum/module6-final-project/planning/**)",
+      "Write(curriculum/module6-final-project/game/**)",
+      "Write(progress.json)",
+      "Write(sandbox/**)",
+      "Write(assets/**)"
+    ],
+    "deny": [
+      "Bash(uv add *)",
+      "Bash(uv remove *)",
+      "Bash(git *)",
+      "Bash(rm *)",
+      "Bash(chmod *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(pip *)",
+      "WebSearch(*)",
+      "WebFetch(*)",
+      "Write(CLAUDE.md)",
+      "Write(.claude/**)",
+      "Write(course/**)",
+      "Write(curriculum/**/README.md)",
+      "Write(curriculum/**/visuals/**)"
+    ]
+  }
+}

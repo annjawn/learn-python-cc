@@ -1,0 +1,198 @@
+{
+  "student": {
+    "name": "Arjun Biswas",
+    "age": 13,
+    "grade": "7th",
+    "start_date": "2026-05-17",
+    "parent_email": "anjanava.biswas@gmail.com"
+  },
+  "course": {
+    "total_weeks": 16,
+    "current_week": 1,
+    "current_module": 1,
+    "current_module_name": "Python Refresher",
+    "current_exercise": "ex01_variables.py",
+    "exercise_status": "not_started",
+    "sessions_completed": 0,
+    "last_session_date": null,
+    "last_activity": null
+  },
+  "modules": {
+    "module1": {
+      "name": "Python Refresher",
+      "weeks": [1, 2],
+      "status": "in_progress",
+      "exercises": {
+        "ex01_variables.py":        { "status": "not_started", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex02_conditionals.py":     { "status": "not_started", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex03_loops.py":            { "status": "not_started", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex04_functions.py":        { "status": "not_started", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex05_putting_together.py": { "status": "not_started", "attempts": 0, "hints_used": 0, "completed_date": null }
+      },
+      "mini_project": {
+        "name": "number_guessing_game.py",
+        "status": "not_started",
+        "hints_used": 0,
+        "completed_date": null
+      },
+      "concepts": {
+        "variables_and_types": "not_assessed",
+        "conditionals":        "not_assessed",
+        "loops":               "not_assessed",
+        "functions_return":    "not_assessed",
+        "scope":               "not_assessed"
+      }
+    },
+    "module2": {
+      "name": "Data Structures",
+      "weeks": [3, 4, 5],
+      "status": "locked",
+      "exercises": {
+        "ex01_lists.py":              { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex02_dictionaries.py":       { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex03_tuples.py":             { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex04_nested_structures.py":  { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex05_comprehensions.py":     { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null }
+      },
+      "mini_project": {
+        "name": "inventory_manager.py",
+        "status": "locked",
+        "hints_used": 0,
+        "completed_date": null
+      },
+      "concepts": {
+        "list_indexing":        "not_assessed",
+        "list_methods":         "not_assessed",
+        "dict_access":          "not_assessed",
+        "dict_methods":         "not_assessed",
+        "tuple_immutability":   "not_assessed",
+        "nested_structures":    "not_assessed",
+        "list_comprehension":   "not_assessed"
+      },
+      "visuals_generated": []
+    },
+    "module3": {
+      "name": "Intermediate Python",
+      "weeks": [6, 7, 8],
+      "status": "locked",
+      "exercises": {
+        "ex01_file_reading.py":    { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex02_file_writing.py":    { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex03_oop_basics.py":      { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex04_oop_inheritance.py": { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex05_error_handling.py":  { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null }
+      },
+      "mini_project": {
+        "name": "student_gradebook.py",
+        "status": "locked",
+        "hints_used": 0,
+        "completed_date": null
+      },
+      "concepts": {
+        "file_read_write":    "not_assessed",
+        "with_statement":     "not_assessed",
+        "class_definition":   "not_assessed",
+        "init_method":        "not_assessed",
+        "inheritance":        "not_assessed",
+        "try_except":         "not_assessed",
+        "custom_exceptions":  "not_assessed"
+      }
+    },
+    "module4": {
+      "name": "Pygame Foundations",
+      "weeks": [9, 10, 11],
+      "status": "locked",
+      "exercises": {
+        "ex01_window_setup.py":    { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex02_drawing_shapes.py":  { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex03_game_loop.py":       { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex04_keyboard_events.py": { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex05_moving_object.py":   { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null }
+      },
+      "mini_project": {
+        "name": "bouncing_ball.py",
+        "status": "locked",
+        "hints_used": 0,
+        "completed_date": null
+      },
+      "concepts": {
+        "pygame_init":          "not_assessed",
+        "surface_and_display":  "not_assessed",
+        "game_loop_structure":  "not_assessed",
+        "event_polling":        "not_assessed",
+        "keyboard_input":       "not_assessed",
+        "drawing_primitives":   "not_assessed",
+        "clock_tick":           "not_assessed"
+      },
+      "visuals_generated": []
+    },
+    "module5": {
+      "name": "Pygame Intermediate",
+      "weeks": [12, 13, 14],
+      "status": "locked",
+      "exercises": {
+        "ex01_sprite_class.py":        { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex02_sprite_groups.py":       { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex03_collision_detection.py": { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex04_sound_effects.py":       { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null },
+        "ex05_multiple_levels.py":     { "status": "locked", "attempts": 0, "hints_used": 0, "completed_date": null }
+      },
+      "mini_project": {
+        "name": "space_dodge_game.py",
+        "status": "locked",
+        "hints_used": 0,
+        "completed_date": null
+      },
+      "concepts": {
+        "sprite_class":        "not_assessed",
+        "sprite_group":        "not_assessed",
+        "rect_collision":      "not_assessed",
+        "mask_collision":      "not_assessed",
+        "sound_loading":       "not_assessed",
+        "channel_management":  "not_assessed",
+        "scene_state_machine": "not_assessed"
+      },
+      "visuals_generated": []
+    },
+    "module6": {
+      "name": "Final Game Project",
+      "weeks": [15, 16],
+      "status": "locked",
+      "planning": {
+        "game_design_doc_complete": false,
+        "pseudocode_complete": false
+      },
+      "game": {
+        "name": null,
+        "genre": null,
+        "status": "not_started",
+        "features_planned": [],
+        "features_complete": []
+      },
+      "concepts": {
+        "game_architecture":     "not_assessed",
+        "independent_debugging": "not_assessed",
+        "complete_game_loop":    "not_assessed"
+      }
+    }
+  },
+  "concept_mastery": {
+    "solid": [],
+    "needs_work": [],
+    "not_assessed": [
+      "variables_and_types", "conditionals", "loops", "functions_return", "scope",
+      "list_indexing", "list_methods", "dict_access", "dict_methods",
+      "tuple_immutability", "nested_structures", "list_comprehension",
+      "file_read_write", "with_statement", "class_definition", "init_method",
+      "inheritance", "try_except", "custom_exceptions",
+      "pygame_init", "surface_and_display", "game_loop_structure",
+      "event_polling", "keyboard_input", "drawing_primitives", "clock_tick",
+      "sprite_class", "sprite_group", "rect_collision", "mask_collision",
+      "sound_loading", "channel_management", "scene_state_machine",
+      "game_architecture", "independent_debugging", "complete_game_loop"
+    ]
+  },
+  "session_history": [],
+  "hints_total": 0,
+  "parent_reports": []
+}

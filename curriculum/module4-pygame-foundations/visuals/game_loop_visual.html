@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>This shows: The Pygame Game Loop</title>
+<style>
+  :root {
+    --bg: #0d0d1a; --surface: #1a1a2e; --surface2: #16213e;
+    --blue: #4A9EFF; --green: #4AFF91; --orange: #FF9A4A;
+    --purple: #C084FC; --red: #FF4A6E; --text: #e8e8f0; --muted: #7070a0; --border: #2a2a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; padding: 32px; min-height: 100vh; }
+  h1 { font-size: 18px; color: var(--muted); font-weight: 400; margin-bottom: 8px; }
+  h2 { font-size: 28px; font-weight: 800; margin-bottom: 32px; background: linear-gradient(135deg, var(--orange), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .diagram { display: flex; flex-direction: column; align-items: center; gap: 0; max-width: 500px; margin: 0 auto 40px; }
+  .node {
+    width: 280px; padding: 16px 20px; border-radius: 12px; text-align: center;
+    border: 2px solid; font-weight: 700; font-size: 15px; transition: all 0.3s;
+    position: relative;
+  }
+  .node.active { transform: scale(1.06); box-shadow: 0 0 20px currentColor; }
+  .node-sub { font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .node-init  { background: rgba(74,255,145,0.12); border-color: var(--green); color: var(--green); }
+  .node-loop  { background: rgba(74,158,255,0.12); border-color: var(--blue); color: var(--blue); }
+  .node-events{ background: rgba(255,154,74,0.12); border-color: var(--orange); color: var(--orange); }
+  .node-update{ background: rgba(192,132,252,0.12); border-color: var(--purple); color: var(--purple); }
+  .node-draw  { background: rgba(255,74,110,0.12); border-color: var(--red); color: var(--red); }
+  .node-tick  { background: rgba(74,158,255,0.12); border-color: var(--blue); color: var(--blue); }
+  .node-quit  { background: rgba(112,112,160,0.12); border-color: var(--muted); color: var(--muted); }
+  .arrow { font-size: 24px; color: var(--muted); margin: 4px 0; }
+  .loop-arrow { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 13px; }
+  .loop-line { flex: 1; height: 2px; background: var(--blue); opacity: 0.4; }
+  .controls { display: flex; gap: 12px; justify-content: center; margin-bottom: 32px; flex-wrap: wrap; }
+  .btn { padding: 10px 24px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn.primary { border-color: var(--green); color: var(--green); background: rgba(74,255,145,0.08); }
+  .btn.primary:hover { background: rgba(74,255,145,0.15); }
+  .info-box { max-width: 500px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-height: 100px; }
+  .info-box h3 { font-size: 16px; margin-bottom: 8px; }
+  .info-box p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .code { font-family: 'Courier New', monospace; background: var(--surface2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--green); }
+  .frame-counter { text-align: center; font-size: 28px; font-weight: 800; color: var(--blue); margin-bottom: 8px; }
+  .frame-label { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<h1>This shows:</h1>
+<h2>The Pygame Game Loop</h2>
+
+<div class="frame-counter" id="frameNum">Frame 0</div>
+<div class="frame-label">Every game runs this loop ~60 times per second</div>
+
+<div class="controls">
+  <button class="btn primary" onclick="stepLoop()">▶ Step one frame</button>
+  <button class="btn" onclick="toggleAuto()" id="autoBtn">⚡ Auto-run (slow)</button>
+  <button class="btn" onclick="resetLoop()">↺ Reset</button>
+</div>
+
+<div class="diagram">
+  <div class="node node-init" id="n-init">
+    🚀 INIT (once only)
+    <div class="node-sub">pygame.init() · set_mode() · Clock()</div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="node node-loop" id="n-loop">
+    🔁 WHILE running:
+    <div class="node-sub">The loop starts here — runs every frame</div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="node node-events" id="n-events">
+    🎮 HANDLE EVENTS
+    <div class="node-sub">pygame.event.get() · check QUIT, KEYDOWN…</div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="node node-update" id="n-update">
+    🧠 UPDATE
+    <div class="node-sub">Move objects · check collisions · update scores</div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="node node-draw" id="n-draw">
+    🎨 DRAW
+    <div class="node-sub">screen.fill() · draw shapes · blit sprites</div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="node node-tick" id="n-tick">
+    ⏱ FLIP + TICK(60)
+    <div class="node-sub">pygame.display.flip() · clock.tick(60)</div>
+  </div>
+  <div class="arrow" id="loopArrow">↩ back to WHILE</div>
+  <div class="node node-quit" id="n-quit" style="margin-top:8px">
+    🔴 QUIT (when running = False)
+    <div class="node-sub">pygame.quit() · sys.exit()</div>
+  </div>
+</div>
+
+<div class="info-box" id="infoBox">
+  <h3>The Game Loop</h3>
+  <p>Press "Step one frame" to walk through what Pygame does every single frame of your game. A typical game runs this loop 60 times per second — that's 60 FPS.</p>
+</div>
+
+<script>
+const steps = [
+  { id: 'n-loop',   title: '🔁 Loop Start', text: 'Python checks: is <span class="code">running</span> still True? Yes → enter the loop body.' },
+  { id: 'n-events', title: '🎮 Handle Events', text: '<span class="code">pygame.event.get()</span> empties the event queue. You check each event: did the player press a key? Click X to close? Move the mouse?' },
+  { id: 'n-update', title: '🧠 Update', text: 'Move all objects by their velocity. Check if anything collided. Update the score. This is the "game logic" step — no drawing yet.' },
+  { id: 'n-draw',   title: '🎨 Draw', text: 'First <span class="code">screen.fill()</span> clears the last frame. Then you draw everything: background, sprites, UI. Order matters — last drawn is on top.' },
+  { id: 'n-tick',   title: '⏱ Flip + Tick', text: '<span class="code">pygame.display.flip()</span> shows the frame you just drew. <span class="code">clock.tick(60)</span> waits just long enough to keep the loop at 60 FPS.' },
+];
+
+let currentStep = -1;
+let frameCount = 0;
+let autoTimer = null;
+
+function clearAll() {
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('active'));
+}
+
+function stepLoop() {
+  clearAll();
+  currentStep = (currentStep + 1) % steps.length;
+
+  if (currentStep === 0) {
+    frameCount++;
+    document.getElementById('frameNum').textContent = 'Frame ' + frameCount;
+  }
+
+  const step = steps[currentStep];
+  document.getElementById(step.id).classList.add('active');
+
+  const box = document.getElementById('infoBox');
+  box.innerHTML = `<h3 style="color:var(--blue);margin-bottom:8px">${step.title}</h3><p>${step.text}</p>`;
+}
+
+function toggleAuto() {
+  const btn = document.getElementById('autoBtn');
+  if (autoTimer) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+    btn.textContent = '⚡ Auto-run (slow)';
+  } else {
+    autoTimer = setInterval(stepLoop, 600);
+    btn.textContent = '⏸ Stop';
+  }
+}
+
+function resetLoop() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; document.getElementById('autoBtn').textContent = '⚡ Auto-run (slow)'; }
+  clearAll();
+  currentStep = -1;
+  frameCount = 0;
+  document.getElementById('frameNum').textContent = 'Frame 0';
+  document.getElementById('infoBox').innerHTML = '<h3>The Game Loop</h3><p>Press "Step one frame" to walk through what Pygame does every frame of your game.</p>';
+}
+
+// Highlight init on load
+document.getElementById('n-init').classList.add('active');
+</script>
+</body>
+</html>
